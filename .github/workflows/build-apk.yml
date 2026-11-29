@@ -1,0 +1,30 @@
+name: Build Flutter APK
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch: # 支持手动点按钮触发打包
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 拉取源码
+        uses: actions/checkout@v4
+
+      - name: 设置 Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.22.0'
+          channel: stable
+
+      - name: 安装依赖
+        run: flutter pub get
+
+      - name: 编译安卓debug包
+        run: flutter build apk --debug
+
+      - name: 上传APK成品
+        uses: actions/upload-artifact@v4
+        with:
+          name: ApexDrama-APK
+          path: build/app/outputs/flutter-apk/app-debug.apk
