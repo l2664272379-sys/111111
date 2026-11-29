@@ -11,7 +11,7 @@ jobs:
       - name: 拉取源码
         uses: actions/checkout@v4
 
-      - name: 国内pub镜像加速
+      - name: 设置国内镜像环境变量
         run: |
           echo "PUB_HOSTED_URL=https://pub.flutter-io.cn" >> $GITHUB_ENV
           echo "FLUTTER_STORAGE_BASE_URL=https://storage.flutter-io.cn" >> $GITHUB_ENV
@@ -22,11 +22,13 @@ jobs:
           java-version: '17'
           distribution: 'temurin'
 
-      - name: 配置Flutter（3.16.9，自带Dart 3.22.2，满足 ^3.13.7）
-        uses: subosito/flutter-action@v2
-        with:
-          flutter-version: '3.16.9'
-          channel: stable
+      - name: 手动下载Flutter 3.16.9（国内镜像）
+        run: |
+          git clone -b 3.16.9 --depth 1 https://mirror.ghproxy.com/https://github.com/flutter/flutter.git
+          echo "${GITHUB_WORKSPACE}/flutter/bin" >> $GITHUB_PATH
+
+      - name: 检查Flutter版本
+        run: flutter --version
 
       - name: 拉取依赖
         run: flutter pub get
